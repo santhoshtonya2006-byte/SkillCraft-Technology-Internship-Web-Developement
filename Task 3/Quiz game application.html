@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillCraft Quiz Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07101C;
+  --surface:#0C1A2E;
+  --card:#101F35;
+  --card2:#132440;
+  --border:rgba(79,142,247,0.15);
+  --border-hi:rgba(79,142,247,0.4);
+  --electric:#4F8EF7;
+  --cyan:#00D4FF;
+  --green:#10B981;
+  --red:#EF4444;
+  --amber:#F59E0B;
+  --purple:#8B5CF6;
+  --pink:#EC4899;
+  --white:#EFF4FF;
+  --muted:#5A6D8A;
+  --muted2:#3A4E6A;
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:0 16px 60px;
+}
+
+/* ── HEADER ── */
+.site-header{
+  width:100%;max-width:760px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0 0;
+  margin-bottom:28px;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--electric),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#fff;
+  box-shadow:0 0 18px rgba(79,142,247,0.45);flex-shrink:0;
+}
+.logo-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:var(--white)}
+.logo-text span{color:var(--cyan)}
+.header-badge{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--border);border-radius:100px;padding:5px 12px;
+}
+
+/* ── SCREENS ── */
+.screen{width:100%;max-width:760px;display:none;animation:fadeUp 0.35s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── WELCOME SCREEN ── */
+.welcome-hero{text-align:center;padding:40px 20px 32px}
+.welcome-icon{
+  width:80px;height:80px;border-radius:22px;margin:0 auto 24px;
+  background:linear-gradient(135deg,rgba(79,142,247,0.2),rgba(0,212,255,0.12));
+  border:1px solid var(--border-hi);
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+}
+.welcome-hero h1{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);
+  font-weight:700;letter-spacing:-0.025em;margin-bottom:12px;
+}
+.welcome-hero h1 span{
+  background:linear-gradient(90deg,var(--electric),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.welcome-hero p{font-size:1rem;color:var(--muted);line-height:1.7;max-width:480px;margin:0 auto 32px}
+
+.topic-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:28px;
+}
+.topic-card{
+  background:var(--card);border:2px solid var(--border);border-radius:var(--r);
+  padding:18px 16px;cursor:pointer;transition:all 0.2s;text-align:left;
+  display:flex;flex-direction:column;gap:8px;
+}
+.topic-card:hover{border-color:var(--border-hi);background:var(--card2);transform:translateY(-2px)}
+.topic-card.selected{border-color:var(--electric);background:rgba(79,142,247,0.1);box-shadow:0 0 0 1px rgba(79,142,247,0.3)}
+.topic-icon{font-size:1.8rem}
+.topic-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem}
+.topic-count{font-size:0.75rem;color:var(--muted)}
+
+.difficulty-row{display:flex;gap:10px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.diff-btn{
+  padding:8px 20px;border-radius:100px;border:1.5px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;font-family:'Space Grotesk',sans-serif;
+  font-weight:600;font-size:0.82rem;letter-spacing:0.04em;text-transform:uppercase;
+  transition:all 0.2s;
+}
+.diff-btn:hover{border-color:var(--border-hi);color:var(--white)}
+.diff-btn.selected{color:#fff;border-color:transparent}
+.diff-btn[data-diff="easy"].selected{background:var(--green)}
+.diff-btn[data-diff="medium"].selected{background:var(--amber)}
+.diff-btn[data-diff="hard"].selected{background:var(--red)}
+
+.start-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--electric),var(--cyan));
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;
+  padding:14px 36px;border-radius:12px;border:none;cursor:pointer;
+  box-shadow:0 4px 24px rgba(79,142,247,0.4);transition:all 0.2s;
+}
+.start-btn:hover{opacity:0.88;transform:translateY(-2px);box-shadow:0 8px 36px rgba(79,142,247,0.55)}
+.start-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* ── QUIZ SCREEN ── */
+.quiz-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;margin-bottom:20px;gap:12px;flex-wrap:wrap;
+}
+.quiz-progress-wrap{flex:1;min-width:180px}
+.quiz-progress-label{
+  display:flex;justify-content:space-between;
+  font-size:0.75rem;color:var(--muted);margin-bottom:7px;font-weight:500;
+}
+.progress-track{
+  height:5px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(90deg,var(--electric),var(--cyan));
+  transition:width 0.4s ease;
+}
+.timer-wrap{
+  display:flex;align-items:center;gap:7px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:8px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:500;
+  min-width:68px;justify-content:center;
+  transition:border-color 0.3s,color 0.3s;
+}
+.timer-wrap.urgent{border-color:rgba(239,68,68,0.5);color:var(--red);animation:pulse-urgent 0.8s infinite}
+@keyframes pulse-urgent{0%,100%{opacity:1}50%{opacity:0.6}}
+.timer-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.timer-wrap.urgent .timer-dot{background:var(--red)}
+.score-chip{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);
+  border-radius:100px;padding:6px 13px;font-size:0.8rem;font-weight:600;color:var(--green);
+}
+
+/* ── QUESTION CARD ── */
+.question-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:28px;margin-bottom:18px;
+}
+.q-type-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  border-radius:100px;padding:4px 11px;font-size:0.7rem;font-weight:600;
+  letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;border:1px solid transparent;
+}
+.badge-single{background:rgba(79,142,247,0.12);color:var(--electric);border-color:rgba(79,142,247,0.25)}
+.badge-multi{background:rgba(139,92,246,0.12);color:var(--purple);border-color:rgba(139,92,246,0.25)}
+.badge-fill{background:rgba(245,158,11,0.12);color:var(--amber);border-color:rgba(245,158,11,0.25)}
+.badge-truefalse{background:rgba(16,185,129,0.12);color:var(--green);border-color:rgba(16,185,129,0.25)}
+.badge-order{background:rgba(236,72,153,0.12);color:var(--pink);border-color:rgba(236,72,153,0.25)}
+
+.q-number{font-size:0.78rem;color:var(--muted);font-weight:500;margin-bottom:6px}
+.q-text{
+  font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:600;
+  line-height:1.5;color:var(--white);margin-bottom:6px;
+}
+.q-hint{font-size:0.8rem;color:var(--muted);margin-bottom:20px;font-style:italic}
+
+/* choices */
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice-btn{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:12px;padding:14px 16px;cursor:pointer;
+  transition:all 0.18s;text-align:left;width:100%;
+  font-family:'Inter',sans-serif;font-size:0.95rem;color:var(--white);
+}
+.choice-btn:hover:not(:disabled){border-color:var(--border-hi);background:#172A47}
+.choice-btn:disabled{cursor:default}
+.choice-letter{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-size:0.8rem;font-weight:600;
+  color:var(--muted);transition:all 0.18s;
+}
+.choice-btn:hover:not(:disabled) .choice-letter{background:rgba(79,142,247,0.15);color:var(--electric);border-color:rgba(79,142,247,0.4)}
+
+/* selected */
+.choice-btn.selected{border-color:var(--electric);background:rgba(79,142,247,0.1)}
+.choice-btn.selected .choice-letter{background:var(--electric);color:#fff;border-color:var(--electric)}
+
+/* multi-select indicator */
+.choice-btn.multi-mode .choice-letter{border-radius:5px}
+
+/* correct / wrong reveal */
+.choice-btn.correct{border-color:var(--green)!important;background:rgba(16,185,129,0.12)!important}
+.choice-btn.correct .choice-letter{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.choice-btn.wrong{border-color:var(--red)!important;background:rgba(239,68,68,0.1)!important}
+.choice-btn.wrong .choice-letter{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.choice-btn.missed{border-color:rgba(16,185,129,0.5)!important}
+
+.choice-result-icon{margin-left:auto;font-size:1rem;flex-shrink:0}
+
+/* Fill in the blank */
+.fill-input-wrap{position:relative;margin-top:8px}
+.fill-input{
+  width:100%;background:var(--card2);border:1.5px solid var(--border);
+  border-radius:12px;padding:14px 16px;color:var(--white);
+  font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.fill-input:focus{border-color:var(--electric);box-shadow:0 0 0 3px rgba(79,142,247,0.15)}
+.fill-input.correct-fill{border-color:var(--green)!important;background:rgba(16,185,129,0.08)!important}
+.fill-input.wrong-fill{border-color:var(--red)!important;background:rgba(239,68,68,0.08)!important}
+.fill-answer-reveal{
+  margin-top:8px;padding:10px 14px;background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.3);border-radius:9px;
+  font-size:0.85rem;color:var(--green);display:none;
+}
+.fill-answer-reveal.show{display:block}
+
+/* Ordering */
+.order-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.order-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card2);border:1.5px solid var(--border);
+  border-radius:12px;padding:12px 14px;cursor:grab;
+  transition:all 0.18s;user-select:none;
+}
+.order-item:active{cursor:grabbing}
+.order-item.dragging{opacity:0.45;border-color:var(--electric)}
+.order-item.drag-over{border-color:var(--cyan);background:rgba(0,212,255,0.08)}
+.order-item.correct-order{border-color:var(--green);background:rgba(16,185,129,0.1)}
+.order-item.wrong-order{border-color:var(--red);background:rgba(239,68,68,0.08)}
+.order-handle{color:var(--muted);font-size:1rem;flex-shrink:0}
+.order-num{
+  width:26px;height:26px;border-radius:7px;flex-shrink:0;
+  background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:600;color:var(--muted);
+}
+.order-text{font-size:0.92rem;flex:1}
+
+/* Explanation box */
+.explanation-box{
+  margin-top:14px;padding:14px 16px;
+  background:rgba(79,142,247,0.07);border:1px solid rgba(79,142,247,0.2);
+  border-radius:10px;font-size:0.85rem;line-height:1.65;color:#9DB8E0;display:none;
+}
+.explanation-box.show{display:block}
+.explanation-box strong{color:var(--electric)}
+
+/* ── ACTION BAR ── */
+.action-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:8px;flex-wrap:wrap;
+}
+.btn-skip{
+  background:transparent;border:1.5px solid var(--border);color:var(--muted);
+  padding:10px 20px;border-radius:10px;cursor:pointer;font-family:'Space Grotesk',sans-serif;
+  font-weight:600;font-size:0.85rem;transition:all 0.2s;
+}
+.btn-skip:hover:not(:disabled){border-color:var(--border-hi);color:var(--white)}
+.btn-skip:disabled{opacity:0.3;cursor:not-allowed}
+.btn-submit{
+  background:linear-gradient(135deg,var(--electric),var(--cyan));
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;
+  padding:12px 28px;border-radius:10px;border:none;cursor:pointer;
+  box-shadow:0 4px 20px rgba(79,142,247,0.35);transition:all 0.2s;
+  display:flex;align-items:center;gap:7px;
+}
+.btn-submit:hover:not(:disabled){opacity:0.88;transform:translateY(-1px)}
+.btn-submit:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+.btn-next{
+  background:var(--card2);border:1.5px solid var(--border-hi);color:var(--white);
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;
+  padding:12px 28px;border-radius:10px;cursor:pointer;transition:all 0.2s;
+  display:none;align-items:center;gap:7px;
+}
+.btn-next:hover{background:#1C2E4A;border-color:var(--cyan);color:var(--cyan)}
+.btn-next.visible{display:flex}
+
+/* ── RESULT SCREEN ── */
+.result-screen{text-align:center;padding:20px 0}
+.result-ring-wrap{
+  position:relative;width:160px;height:160px;margin:0 auto 28px;
+}
+.result-ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:10}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;
+  transition:stroke-dashoffset 1.2s cubic-bezier(0.34,1.56,0.64,1)}
+.ring-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ring-pct{
+  font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;
+  background:linear-gradient(90deg,var(--electric),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.ring-sub{font-size:0.72rem;color:var(--muted);font-weight:500}
+
+.result-verdict{
+  font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;
+  margin-bottom:8px;letter-spacing:-0.02em;
+}
+.result-sub{font-size:0.95rem;color:var(--muted);margin-bottom:32px}
+
+.result-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px;
+}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 10px;
+}
+.stat-val{
+  font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:3px;
+}
+.stat-lbl{font-size:0.72rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+
+/* Review list */
+.review-header{
+  font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;
+  margin-bottom:14px;text-align:left;
+}
+.review-item{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;margin-bottom:10px;text-align:left;
+}
+.review-q{font-size:0.88rem;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.review-q-text{font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:6px}
+.review-answers{font-size:0.82rem;display:flex;flex-direction:column;gap:3px}
+.rev-correct{color:var(--green)}
+.rev-wrong{color:var(--red)}
+.rev-label{color:var(--muted);font-size:0.75rem}
+
+.result-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.btn-replay{
+  background:linear-gradient(135deg,var(--electric),var(--cyan));
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.95rem;
+  padding:13px 30px;border-radius:10px;border:none;cursor:pointer;
+  box-shadow:0 4px 20px rgba(79,142,247,0.35);transition:all 0.2s;
+}
+.btn-replay:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-home{
+  background:transparent;border:1.5px solid var(--border-hi);color:var(--white);
+  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;
+  padding:13px 30px;border-radius:10px;cursor:pointer;transition:all 0.2s;
+}
+.btn-home:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ── STREAKS / TOAST ── */
+.streak-toast{
+  position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:linear-gradient(135deg,var(--amber),#F97316);
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.9rem;
+  padding:10px 22px;border-radius:100px;box-shadow:0 4px 24px rgba(245,158,11,0.5);
+  transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:999;white-space:nowrap;pointer-events:none;
+}
+.streak-toast.show{transform:translateX(-50%) translateY(0)}
+
+/* confetti canvas */
+#confetti-canvas{
+  position:fixed;inset:0;pointer-events:none;z-index:1000;display:none;
+}
+
+@media(max-width:520px){
+  .result-stats{grid-template-columns:repeat(2,1fr)}
+  .topic-grid{grid-template-columns:1fr 1fr}
+  .question-card{padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="streak-toast" id="streakToast">🔥 Streak +1!</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-mark">SC</div>
+    <div class="logo-text">Skill<span>Craft</span></div>
+  </div>
+  <div class="header-badge">Quiz Game</div>
+</header>
+
+<!-- ══════════════ WELCOME SCREEN ══════════════ -->
+<div class="screen active" id="screenWelcome">
+  <div class="welcome-hero">
+    <div class="welcome-icon">🧠</div>
+    <h1>Test Your <span>Knowledge</span></h1>
+    <p>Choose a topic, pick a difficulty, and tackle 10 questions across 5 different question types. Can you get a perfect score?</p>
+  </div>
+
+  <div style="margin-bottom:10px">
+    <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Choose a Topic</div>
+    <div class="topic-grid" id="topicGrid">
+      <div class="topic-card selected" data-topic="technology">
+        <div class="topic-icon">💻</div>
+        <div class="topic-name">Technology</div>
+        <div class="topic-count">10 questions</div>
+      </div>
+      <div class="topic-card" data-topic="science">
+        <div class="topic-icon">🔬</div>
+        <div class="topic-name">Science</div>
+        <div class="topic-count">10 questions</div>
+      </div>
+      <div class="topic-card" data-topic="history">
+        <div class="topic-icon">🏛️</div>
+        <div class="topic-name">History</div>
+        <div class="topic-count">10 questions</div>
+      </div>
+      <div class="topic-card" data-topic="math">
+        <div class="topic-icon">📐</div>
+        <div class="topic-name">Mathematics</div>
+        <div class="topic-count">10 questions</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:32px">
+    <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center">Difficulty</div>
+    <div class="difficulty-row">
+      <button class="diff-btn selected" data-diff="easy">Easy</button>
+      <button class="diff-btn" data-diff="medium">Medium</button>
+      <button class="diff-btn" data-diff="hard">Hard</button>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <button class="start-btn" id="startBtn">
+      <span>Start Quiz</span>
+      <span>→</span>
+    </button>
+    <div style="margin-top:14px;font-size:0.78rem;color:var(--muted)">
+      Single select · Multi-select · Fill in the blank · True / False · Ordering
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QUIZ SCREEN ══════════════ -->
+<div class="screen" id="screenQuiz">
+  <!-- Top bar -->
+  <div class="quiz-topbar">
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-label">
+        <span id="progressText">Question 1 of 10</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="timer-wrap" id="timerWrap">
+      <div class="timer-dot" id="timerDot"></div>
+      <span id="timerDisplay">30</span>
+    </div>
+    <div class="score-chip">⭐ <span id="liveScore">0</span></div>
+  </div>
+
+  <!-- Question card -->
+  <div class="question-card" id="questionCard">
+    <div class="q-type-badge" id="qTypeBadge">Single Select</div>
+    <div class="q-number" id="qNumber">Question 1</div>
+    <div class="q-text" id="qText">Loading…</div>
+    <div class="q-hint" id="qHint"></div>
+    <div id="qBody"><!-- filled by JS --></div>
+    <div class="explanation-box" id="explanationBox"></div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn-skip" id="btnSkip">Skip</button>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn-submit" id="btnSubmit">Confirm Answer</button>
+      <button class="btn-next" id="btnNext">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ RESULT SCREEN ══════════════ -->
+<div class="screen" id="screenResult">
+  <div class="result-screen">
+    <div class="result-ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle class="ring-bg" cx="80" cy="80" r="70"/>
+        <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="70"
+          stroke-dasharray="439.8" stroke-dashoffset="439.8" stroke="url(#grad)"/>
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4F8EF7"/>
+            <stop offset="100%" stop-color="#00D4FF"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ring-label">
+        <div class="ring-pct" id="resultPct">0%</div>
+        <div class="ring-sub">Score</div>
+      </div>
+    </div>
+
+    <div class="result-verdict" id="resultVerdict">Great Job!</div>
+    <div class="result-sub" id="resultSub">You answered X out of 10 correctly.</div>
+
+    <div class="result-stats">
+      <div class="stat-card">
+        <div class="stat-val" id="statCorrect" style="color:var(--green)">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statWrong" style="color:var(--red)">0</div>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statSkipped" style="color:var(--amber)">0</div>
+        <div class="stat-lbl">Skipped</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statStreak" style="color:var(--purple)">0</div>
+        <div class="stat-lbl">Best Streak</div>
+      </div>
+    </div>
+
+    <div class="review-header">📋 Question Review</div>
+    <div id="reviewList"></div>
+
+    <div class="result-btns">
+      <button class="btn-replay" id="btnReplay">Play Again</button>
+      <button class="btn-home" id="btnHome">Change Topic</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   QUESTION BANK
+════════════════════════════════════════════ */
+const QUESTIONS = {
+  technology:{
+    easy:[
+      {type:'single',text:'What does "HTML" stand for?',
+        choices:['HyperText Markup Language','HighText Machine Language','HyperText and links Markup Language','None of the above'],
+        answer:0,explanation:'HTML stands for HyperText Markup Language — the standard language for creating web pages.'},
+      {type:'truefalse',text:'JavaScript can only run inside a web browser.',
+        answer:false,explanation:'JavaScript now runs on servers too, thanks to Node.js and other runtimes.'},
+      {type:'fill',text:'The command used to initialize a new Git repository is "git ___".',
+        answer:'init',explanation:'"git init" creates a new empty Git repository in the current directory.'},
+      {type:'multi',text:'Which of the following are JavaScript data types? (Select all that apply)',
+        choices:['String','Integer','Boolean','Undefined','Character'],
+        answers:[0,2,3],explanation:'JS has String, Boolean, Undefined (and others like Number, Object) — but not "Integer" or "Character" as separate types.'},
+      {type:'single',text:'What does CSS stand for?',
+        choices:['Computer Style Sheets','Cascading Style Sheets','Creative Style System','Colorful Style Sheets'],
+        answer:1,explanation:'CSS stands for Cascading Style Sheets — it describes how HTML elements are displayed.'},
+      {type:'order',text:'Arrange these in order from most recent to oldest invention:',
+        items:['The Internet','The Telephone','The Printing Press','The Wheel'],
+        order:[0,1,2,3],explanation:'Internet (~1990s) → Telephone (1876) → Printing Press (1440) → Wheel (~3500 BC).'},
+      {type:'truefalse',text:'Python is a compiled programming language.',
+        answer:false,explanation:'Python is an interpreted language, not compiled. It runs code line by line at runtime.'},
+      {type:'fill',text:'The acronym "CPU" stands for Central Processing ___.',
+        answer:'unit',explanation:'CPU = Central Processing Unit — the primary component that executes instructions.'},
+      {type:'single',text:'Which protocol is used to transfer web pages over the internet?',
+        choices:['FTP','SMTP','HTTP','SSH'],
+        answer:2,explanation:'HTTP (HyperText Transfer Protocol) is the foundation of data communication on the web.'},
+      {type:'multi',text:'Which of these are valid CSS selectors? (Select all that apply)',
+        choices:['.class','#id','*element','element','@rule'],
+        answers:[0,1,3],explanation:'.class, #id and element are valid CSS selectors. *element and @rule are not standard selectors.'},
+    ],
+    medium:[
+      {type:'single',text:'What is the time complexity of binary search?',
+        choices:['O(n)','O(log n)','O(n²)','O(1)'],
+        answer:1,explanation:'Binary search halves the search space at each step, giving O(log n) time complexity.'},
+      {type:'truefalse',text:'In SQL, a PRIMARY KEY can contain NULL values.',
+        answer:false,explanation:'A PRIMARY KEY cannot be NULL — it must uniquely identify each row.'},
+      {type:'fill',text:'In programming, a function that calls itself is called a ___ function.',
+        answer:'recursive',explanation:'Recursion is when a function calls itself to solve a smaller subproblem.'},
+      {type:'multi',text:'Which HTTP methods are considered "safe" (read-only)? (Select all that apply)',
+        choices:['GET','POST','HEAD','PUT','OPTIONS'],
+        answers:[0,2,4],explanation:'GET, HEAD, and OPTIONS are safe (they don\'t modify server state). POST and PUT modify data.'},
+      {type:'single',text:'What does "API" stand for?',
+        choices:['Application Programming Interface','Automated Program Integration','Application Process Interchange','All-Purpose Interpreter'],
+        answer:0,explanation:'API = Application Programming Interface — a way for software to communicate with each other.'},
+      {type:'order',text:'Arrange the OSI model layers from lowest to highest:',
+        items:['Application','Transport','Network','Physical'],
+        order:[3,0,2,1],explanation:'Physical → Network → Transport → Application (bottom to top in the OSI model).'},
+      {type:'truefalse',text:'React is a full MVC framework.',
+        answer:false,explanation:'React is a UI library (the View layer only), not a full MVC framework.'},
+      {type:'fill',text:'The "S" in SOLID principles stands for Single ___ Principle.',
+        answer:'responsibility',explanation:'SRP = Single Responsibility Principle: a class should have only one reason to change.'},
+      {type:'single',text:'Which data structure uses LIFO order?',
+        choices:['Queue','Stack','Linked List','Tree'],
+        answer:1,explanation:'A Stack uses Last-In-First-Out (LIFO) order — the last item pushed is the first popped.'},
+      {type:'multi',text:'Which are features of Object-Oriented Programming? (Select all that apply)',
+        choices:['Encapsulation','Polymorphism','Recursion','Inheritance','Compilation'],
+        answers:[0,1,3],explanation:'The four pillars of OOP are Encapsulation, Polymorphism, Inheritance, and Abstraction.'},
+    ],
+    hard:[
+      {type:'single',text:'What algorithm does Git use to hash commits?',
+        choices:['MD5','SHA-1','SHA-256','bcrypt'],
+        answer:1,explanation:'Git traditionally uses SHA-1 to hash commits, though SHA-256 support is being added.'},
+      {type:'fill',text:'In Big O notation, factorial time complexity is written as O(___!).',
+        answer:'n',explanation:'O(n!) represents factorial time complexity, seen in brute-force solutions to the Traveling Salesman Problem.'},
+      {type:'truefalse',text:'TCP guarantees packet delivery order; UDP does not.',
+        answer:true,explanation:'TCP is reliable and ordered; UDP is faster but neither reliable nor ordered.'},
+      {type:'multi',text:'Which of these are JavaScript engine implementations? (Select all that apply)',
+        choices:['V8','SpiderMonkey','Chakra','Babel','WebKit'],
+        answers:[0,1,2],explanation:'V8 (Chrome), SpiderMonkey (Firefox), and Chakra (Edge Legacy) are JS engines. Babel is a transpiler; WebKit is a browser engine.'},
+      {type:'order',text:'Arrange these sorting algorithms by average time complexity (fastest to slowest):',
+        items:['Bubble Sort O(n²)','Merge Sort O(n log n)','Radix Sort O(nk)','Insertion Sort O(n²)'],
+        order:[2,1,0,3],explanation:'Radix Sort → Merge Sort → Bubble/Insertion Sort (though Insertion is often faster in practice on small inputs).'},
+      {type:'single',text:'Which theorem proves P≠NP is still an open question in computer science?',
+        choices:['Fermat\'s Last Theorem','Cook-Levin Theorem','Turing\'s Halting Theorem','Gödel\'s Incompleteness Theorem'],
+        answer:1,explanation:'The Cook-Levin Theorem proved SAT is NP-complete, forming the basis of the P vs NP question.'},
+      {type:'fill',text:'In networking, CIDR notation /24 means the subnet mask has ___ bits set to 1.',
+        answer:'24',explanation:'/24 means the first 24 bits are the network portion, giving 255.255.255.0 as the subnet mask.'},
+      {type:'truefalse',text:'Docker containers share the host OS kernel.',
+        answer:true,explanation:'Unlike VMs, containers share the host kernel, making them lighter and faster to start.'},
+      {type:'single',text:'What is the maximum number of IP addresses in a /28 subnet?',
+        choices:['14','16','32','256'],
+        answer:1,explanation:'A /28 has 4 bits for hosts: 2⁴ = 16 total addresses (14 usable after network and broadcast).'},
+      {type:'multi',text:'Which are valid HTTP/2 features? (Select all that apply)',
+        choices:['Multiplexing','Header compression','Server Push','Plain text protocol','TLS required'],
+        answers:[0,1,2],explanation:'HTTP/2 supports multiplexing, HPACK header compression, and server push. It\'s binary (not plain text), and TLS is not strictly required by the spec (but browsers enforce it).'},
+    ]
+  },
+  science:{
+    easy:[
+      {type:'single',text:'What is the chemical symbol for water?',choices:['HO','H₂O','H₂O₂','OH'],answer:1,explanation:'Water is H₂O — two hydrogen atoms bonded to one oxygen atom.'},
+      {type:'truefalse',text:'The Earth is the closest planet to the Sun.',answer:false,explanation:'Mercury is the closest planet to the Sun. Earth is the third.'},
+      {type:'fill',text:'The powerhouse of the cell is the ___.',answer:'mitochondria',explanation:'Mitochondria produce ATP through cellular respiration, earning the nickname "powerhouse of the cell."'},
+      {type:'multi',text:'Which of the following are states of matter? (Select all)',choices:['Solid','Liquid','Energy','Gas','Plasma'],answers:[0,1,3,4],explanation:'The four states of matter are solid, liquid, gas, and plasma. Energy is not a state of matter.'},
+      {type:'single',text:'What force keeps planets in orbit around the Sun?',choices:['Magnetism','Gravity','Friction','Electrostatics'],answer:1,explanation:'Gravity is the attractive force between masses that keeps planets orbiting the Sun.'},
+      {type:'order',text:'Arrange these planets from closest to farthest from the Sun:',items:['Jupiter','Mars','Earth','Neptune'],order:[2,1,0,3],explanation:'Earth (3rd) → Mars (4th) → Jupiter (5th) → Neptune (8th).'},
+      {type:'truefalse',text:'Oxygen is the most abundant element in Earth\'s atmosphere.',answer:false,explanation:'Nitrogen makes up ~78% of Earth\'s atmosphere. Oxygen is about 21%.'},
+      {type:'fill',text:'The unit of electrical resistance is the ___.',answer:'ohm',explanation:'The ohm (Ω) is the SI unit of electrical resistance, named after Georg Ohm.'},
+      {type:'single',text:'What is the speed of light in a vacuum (approx)?',choices:['150,000 km/s','300,000 km/s','450,000 km/s','600,000 km/s'],answer:1,explanation:'Light travels at approximately 299,792 km/s (~300,000 km/s) in a vacuum.'},
+      {type:'multi',text:'Which are renewable energy sources? (Select all that apply)',choices:['Solar','Coal','Wind','Natural Gas','Hydropower'],answers:[0,2,4],explanation:'Solar, wind, and hydropower are renewable. Coal and natural gas are fossil fuels (non-renewable).'},
+    ],
+    medium:[
+      {type:'single',text:'What is the pH of pure water at 25°C?',choices:['0','7','10','14'],answer:1,explanation:'Pure water has a neutral pH of 7 at 25°C.'},
+      {type:'truefalse',text:'DNA is made up of four nucleotide bases: A, T, G, and U.',answer:false,explanation:'DNA uses A, T, G, and C. Uracil (U) appears in RNA, not DNA.'},
+      {type:'fill',text:'The process by which plants convert sunlight into glucose is called ___.',answer:'photosynthesis',explanation:'Photosynthesis converts CO₂ + H₂O + light energy into glucose and oxygen.'},
+      {type:'multi',text:'Which particles are found in an atomic nucleus? (Select all)',choices:['Protons','Neutrons','Electrons','Quarks','Photons'],answers:[0,1,3],explanation:'The nucleus contains protons and neutrons (which are made of quarks). Electrons orbit the nucleus.'},
+      {type:'single',text:'What is Avogadro\'s number (approx)?',choices:['6.022 × 10²³','3.14 × 10⁸','9.109 × 10⁻³¹','1.38 × 10⁻²³'],answer:0,explanation:'Avogadro\'s number is ~6.022 × 10²³ — the number of particles in one mole of a substance.'},
+      {type:'order',text:'Arrange these from smallest to largest scale:',items:['Galaxy','Atom','Solar System','Molecule'],order:[1,3,2,0],explanation:'Atom → Molecule → Solar System → Galaxy (increasing scale).'},
+      {type:'truefalse',text:'The human body contains more bacterial cells than human cells.',answer:true,explanation:'The human body hosts roughly 38 trillion bacteria compared to ~30 trillion human cells.'},
+      {type:'fill',text:'Einstein\'s famous equation relating energy and mass is E = mc²  where c is the speed of ___.',answer:'light',explanation:'In E=mc², c represents the speed of light (~3×10⁸ m/s), showing mass-energy equivalence.'},
+      {type:'single',text:'Which part of the brain controls balance and coordination?',choices:['Cerebrum','Cerebellum','Medulla','Hippocampus'],answer:1,explanation:'The cerebellum coordinates voluntary movements, balance, and fine motor control.'},
+      {type:'multi',text:'Which are greenhouse gases? (Select all that apply)',choices:['CO₂','N₂','CH₄','O₂','H₂O vapor'],answers:[0,2,4],explanation:'CO₂, CH₄ (methane), and water vapor are major greenhouse gases. N₂ and O₂ are not.'},
+    ],
+    hard:[
+      {type:'single',text:'What is the Heisenberg Uncertainty Principle?',choices:['Energy cannot be created or destroyed','You cannot know both position and momentum precisely','All objects fall at the same rate','Entropy always increases'],answer:1,explanation:'Heisenberg\'s principle states Δx·Δp ≥ ℏ/2 — you cannot precisely measure both position and momentum simultaneously.'},
+      {type:'truefalse',text:'CRISPR-Cas9 is a gene-editing tool derived from bacteria.',answer:true,explanation:'CRISPR-Cas9 was discovered as a bacterial immune system and adapted into a powerful gene-editing tool.'},
+      {type:'fill',text:'The Schwarzschild radius defines the event horizon of a ___.',answer:'black hole',explanation:'The Schwarzschild radius is the critical radius at which escape velocity equals the speed of light — the event horizon of a black hole.'},
+      {type:'multi',text:'Which are real quantum effects? (Select all that apply)',choices:['Superposition','Entanglement','Quantum tunneling','Parallel processing','Wave-particle duality'],answers:[0,1,2,4],explanation:'Superposition, entanglement, quantum tunneling, and wave-particle duality are real quantum phenomena.'},
+      {type:'order',text:'Arrange these steps of protein synthesis in correct order:',items:['Translation','Transcription','mRNA export','Ribosome assembly'],order:[1,0,3,2],explanation:'Transcription (DNA→mRNA) → mRNA export → Ribosome assembly → Translation (mRNA→protein).'},
+      {type:'single',text:'What is dark matter\'s estimated percentage of the universe\'s total mass-energy?',choices:['5%','27%','68%','95%'],answer:1,explanation:'Dark matter makes up ~27% of the universe\'s total mass-energy. Dark energy is ~68%, ordinary matter ~5%.'},
+      {type:'fill',text:'The minimum energy required to remove an electron from an atom is called the ___ energy.',answer:'ionization',explanation:'Ionization energy is the energy needed to strip an electron from a neutral atom in its ground state.'},
+      {type:'truefalse',text:'Neutron stars can have densities greater than atomic nuclei.',answer:false,explanation:'Neutron star densities are comparable to atomic nuclei density (~10¹⁷ kg/m³), not greater.'},
+      {type:'single',text:'Which force is responsible for radioactive beta decay?',choices:['Gravity','Electromagnetism','Strong nuclear force','Weak nuclear force'],answer:3,explanation:'Beta decay is mediated by the weak nuclear force, which converts neutrons to protons (or vice versa).'},
+      {type:'multi',text:'Which are valid interpretations of quantum mechanics? (Select all that apply)',choices:['Copenhagen','Many-worlds','Pilot wave','String theory','Relational QM'],answers:[0,1,2,4],explanation:'Copenhagen, Many-worlds, Pilot wave (Bohmian mechanics), and Relational QM are valid interpretations. String theory is a different framework.'},
+    ]
+  },
+  history:{
+    easy:[
+      {type:'single',text:'In which year did World War II end?',choices:['1943','1944','1945','1946'],answer:2,explanation:'World War II ended in 1945 — V-E Day (Europe) on May 8, V-J Day (Japan) on August 15.'},
+      {type:'truefalse',text:'The Great Wall of China was built in a single dynasty.',answer:false,explanation:'The Great Wall was built and rebuilt over many centuries by multiple dynasties, including Qin, Han, and Ming.'},
+      {type:'fill',text:'The ancient wonder located in Egypt is the Great ___ of Giza.',answer:'pyramid',explanation:'The Great Pyramid of Giza is the only ancient wonder still largely intact today.'},
+      {type:'multi',text:'Which of these were Allied Powers in World War II? (Select all)',choices:['USA','Germany','UK','Italy','Soviet Union'],answers:[0,2,4],explanation:'The Allied Powers included the USA, UK, Soviet Union, France and others. Germany and Italy were Axis Powers.'},
+      {type:'single',text:'Who was the first President of the United States?',choices:['Thomas Jefferson','John Adams','George Washington','Benjamin Franklin'],answer:2,explanation:'George Washington served as the first President of the United States from 1789 to 1797.'},
+      {type:'order',text:'Arrange these historical events in chronological order (earliest first):',items:['Moon Landing','French Revolution','World War I','Fall of Rome'],order:[3,1,2,0],explanation:'Fall of Rome (476 AD) → French Revolution (1789) → WWI (1914) → Moon Landing (1969).'},
+      {type:'truefalse',text:'The Berlin Wall fell in 1989.',answer:true,explanation:'The Berlin Wall fell on November 9, 1989, marking the end of the Cold War era in Germany.'},
+      {type:'fill',text:'The Renaissance began in ___, spreading across Europe in the 14th–17th centuries.',answer:'italy',explanation:'The Renaissance originated in Italian city-states like Florence before spreading across Europe.'},
+      {type:'single',text:'Which empire was ruled by Julius Caesar?',choices:['Greek Empire','Ottoman Empire','Roman Empire','Byzantine Empire'],answer:2,explanation:'Julius Caesar was a Roman general and statesman who played a critical role in the rise of the Roman Empire.'},
+      {type:'multi',text:'Which of these countries were part of the original United Nations in 1945? (Select all)',choices:['USA','China','India','France','Germany'],answers:[0,1,3],explanation:'The original UN members in 1945 included the USA, China, France, UK, USSR and others. India and Germany joined later.'},
+    ],
+    medium:[
+      {type:'single',text:'Which battle is considered Napoleon\'s final defeat?',choices:['Battle of Leipzig','Battle of Austerlitz','Battle of Waterloo','Battle of Trafalgar'],answer:2,explanation:'Napoleon was finally defeated at the Battle of Waterloo on June 18, 1815.'},
+      {type:'truefalse',text:'Mahatma Gandhi was a political leader who advocated for violent resistance.',answer:false,explanation:'Gandhi championed Satyagraha — nonviolent civil disobedience — as a means to achieve Indian independence.'},
+      {type:'fill',text:'The Magna Carta was signed in the year ___.',answer:'1215',explanation:'The Magna Carta was signed by King John of England on June 15, 1215, limiting royal power.'},
+      {type:'multi',text:'Which were causes of World War I? (Select all that apply)',choices:['Assassination of Archduke Franz Ferdinand','Rise of Hitler','Alliance systems','Imperialism','Fall of the Berlin Wall'],answers:[0,2,3],explanation:'WWI was caused by the assassination of Franz Ferdinand, entangled alliance systems, and imperial rivalry. Hitler\'s rise and the Berlin Wall relate to WWII and Cold War.'},
+      {type:'order',text:'Arrange these civilizations from oldest to most recent:',items:['Roman Empire','Mesopotamia','Ancient Egypt','Byzantine Empire'],order:[1,2,0,3],explanation:'Mesopotamia (~3500 BC) → Ancient Egypt (~3100 BC) → Roman Empire (27 BC) → Byzantine Empire (330 AD).'},
+      {type:'single',text:'What document begins with "We the People"?',choices:['Declaration of Independence','Bill of Rights','US Constitution','Emancipation Proclamation'],answer:2,explanation:'The US Constitution begins with "We the People" in its Preamble, establishing popular sovereignty.'},
+      {type:'truefalse',text:'Christopher Columbus landed in North America in 1492.',answer:false,explanation:'Columbus landed in the Caribbean (Bahamas) in 1492, never reaching the North American mainland.'},
+      {type:'fill',text:'The Cold War was a political rivalry mainly between the USA and the ___.',answer:'ussr',explanation:'The Cold War (1947–1991) was a geopolitical struggle between the USA and the USSR (Soviet Union).'},
+      {type:'single',text:'Which ancient wonder stood in Alexandria, Egypt?',choices:['Colossus of Rhodes','Lighthouse of Alexandria','Temple of Artemis','Hanging Gardens'],answer:1,explanation:'The Lighthouse of Alexandria (Pharos) was one of the tallest structures of the ancient world.'},
+      {type:'multi',text:'Which empires controlled India before independence in 1947? (Select all)',choices:['British Empire','Mughal Empire','Ottoman Empire','Mongol Empire','Portuguese Empire'],answers:[0,1,4],explanation:'India was ruled by the Mughal Empire, had Portuguese trading colonies, and was ultimately colonized by the British Empire.'},
+    ],
+    hard:[
+      {type:'single',text:'What year did the Thirty Years\' War end?',choices:['1618','1648','1789','1715'],answer:1,explanation:'The Thirty Years\' War (1618–1648) ended with the Peace of Westphalia, reshaping European political order.'},
+      {type:'truefalse',text:'The Peloponnesian War was fought between Athens and Sparta.',answer:true,explanation:'The Peloponnesian War (431–404 BC) pitted Athens and the Delian League against Sparta and the Peloponnesian League.'},
+      {type:'fill',text:'The policy of "Lebensraum" was central to ___ foreign policy before WWII.',answer:'nazi',explanation:'Lebensraum ("living space") was a Nazi geopolitical concept justifying eastward expansion into Slavic territories.'},
+      {type:'multi',text:'Which factors contributed to the fall of the Western Roman Empire? (Select all)',choices:['Economic troubles','Barbarian invasions','Black Death','Military overextension','Discovery of America'],answers:[0,1,3],explanation:'The Western Roman Empire fell due to economic crises, barbarian invasions, and military overextension. The Black Death came 900 years later; the Americas were discovered after.'},
+      {type:'order',text:'Arrange these revolutions in chronological order:',items:['Russian Revolution','American Revolution','French Revolution','Industrial Revolution'],order:[1,2,3,0],explanation:'American (1776) → French (1789) → Industrial Revolution (1760–1840) → Russian (1917).'},
+      {type:'single',text:'The Congress of Vienna (1814–1815) was convened after whose defeat?',choices:['Otto von Bismarck','Napoleon Bonaparte','Kaiser Wilhelm','Maximilien Robespierre'],answer:1,explanation:'The Congress of Vienna restructured Europe after Napoleon\'s defeat, establishing a new balance of power.'},
+      {type:'fill',text:'The policy of ___ kept European colonial powers out of the Americas, as stated by US President Monroe.',answer:'isolationism',explanation:'The Monroe Doctrine (1823) warned European powers against colonizing or interfering in the Americas.'},
+      {type:'truefalse',text:'The Ottoman Empire fought on the Allied side in World War I.',answer:false,explanation:'The Ottoman Empire joined the Central Powers (Germany, Austria-Hungary) in WWI, not the Allies.'},
+      {type:'single',text:'Which philosopher\'s ideas directly influenced the French Revolution?',choices:['Plato','John Locke','Jean-Jacques Rousseau','Thomas Hobbes'],answer:2,explanation:'Rousseau\'s ideas on popular sovereignty, the social contract, and natural freedom were central to Revolutionary thought.'},
+      {type:'multi',text:'Which of these leaders were heads of state during the Cuban Missile Crisis in 1962? (Select all)',choices:['John F. Kennedy','Nikita Khrushchev','Fidel Castro','Dwight Eisenhower','Lyndon Johnson'],answers:[0,1,2],explanation:'JFK (USA), Khrushchev (USSR), and Castro (Cuba) were the key leaders during the 1962 crisis.'},
+    ]
+  },
+  math:{
+    easy:[
+      {type:'single',text:'What is the value of π (pi) to two decimal places?',choices:['3.12','3.14','3.16','3.18'],answer:1,explanation:'π ≈ 3.14159… commonly rounded to 3.14.'},
+      {type:'truefalse',text:'A prime number has exactly two factors: 1 and itself.',answer:true,explanation:'By definition, a prime number has exactly two distinct positive factors: 1 and the number itself.'},
+      {type:'fill',text:'The square root of 144 is ___.',answer:'12',explanation:'√144 = 12, because 12 × 12 = 144.'},
+      {type:'multi',text:'Which of the following are prime numbers? (Select all)',choices:['2','9','13','1','17'],answers:[0,2,4],explanation:'2, 13, and 17 are prime. 1 is not prime (only one factor), and 9 = 3×3.'},
+      {type:'single',text:'What is 15% of 200?',choices:['20','25','30','35'],answer:2,explanation:'15% of 200 = 0.15 × 200 = 30.'},
+      {type:'order',text:'Arrange these numbers from smallest to largest:',items:['0.75','3/4','75%','0.8'],order:[0,1,2,3],explanation:'0.75 = 3/4 = 75% (they are equal), and 0.8 > 0.75. So 0.75 = 3/4 = 75% < 0.8.'},
+      {type:'truefalse',text:'The sum of angles in any triangle is 180°.',answer:true,explanation:'The interior angles of any triangle always sum to exactly 180°.'},
+      {type:'fill',text:'The area of a circle is π × r², where r is the ___.',answer:'radius',explanation:'Area = πr², where r is the radius (half the diameter) of the circle.'},
+      {type:'single',text:'What is 2⁸?',choices:['64','128','256','512'],answer:2,explanation:'2⁸ = 2×2×2×2×2×2×2×2 = 256.'},
+      {type:'multi',text:'Which are quadrilaterals? (Select all that apply)',choices:['Square','Triangle','Rectangle','Pentagon','Rhombus'],answers:[0,2,4],explanation:'Square, Rectangle, and Rhombus are all quadrilaterals (4 sides). Triangle has 3 sides, Pentagon has 5.'},
+    ],
+    medium:[
+      {type:'single',text:'What is the derivative of x³?',choices:['3x','3x²','x²','2x³'],answer:1,explanation:'By the power rule: d/dx(xⁿ) = nxⁿ⁻¹, so d/dx(x³) = 3x².'},
+      {type:'truefalse',text:'0! (zero factorial) equals 0.',answer:false,explanation:'By definition, 0! = 1. This is needed to make combinatorial formulas work correctly.'},
+      {type:'fill',text:'In the quadratic formula, the expression b² − 4ac is called the ___.',answer:'discriminant',explanation:'The discriminant determines the nature of roots: positive = 2 real roots, zero = 1 repeated root, negative = complex roots.'},
+      {type:'multi',text:'Which of these are properties of a normal distribution? (Select all)',choices:['Symmetric about the mean','Mean = Median = Mode','Bell-shaped curve','Always has positive skew','68-95-99.7 rule applies'],answers:[0,1,2,4],explanation:'Normal distributions are symmetric, bell-shaped, have equal mean/median/mode, and follow the 68-95-99.7 empirical rule.'},
+      {type:'single',text:'What is the integral of 1/x?',choices:['x²/2','ln|x|','1/x²','e^x'],answer:1,explanation:'∫(1/x)dx = ln|x| + C. This is a fundamental calculus result.'},
+      {type:'order',text:'Arrange these in order of operations (PEMDAS — first to last):',items:['Addition','Exponents','Multiplication','Parentheses'],order:[3,1,2,0],explanation:'PEMDAS: Parentheses → Exponents → Multiplication/Division → Addition/Subtraction.'},
+      {type:'truefalse',text:'The Pythagorean theorem applies to all triangles.',answer:false,explanation:'The Pythagorean theorem (a²+b²=c²) only applies to right-angled triangles.'},
+      {type:'fill',text:'The probability of getting heads twice in a row with a fair coin is ___ (as a fraction).',answer:'1/4',explanation:'P(HH) = 1/2 × 1/2 = 1/4. Each flip is independent.'},
+      {type:'single',text:'What is the sum of the interior angles of a hexagon?',choices:['540°','720°','900°','1080°'],answer:1,explanation:'Sum of interior angles = (n−2)×180°. For a hexagon: (6−2)×180° = 720°.'},
+      {type:'multi',text:'Which are irrational numbers? (Select all that apply)',choices:['√2','π','0.333...','e','√4'],answers:[0,1,3],explanation:'√2, π, and e are irrational (non-repeating, non-terminating). 0.333... = 1/3 (rational), √4 = 2 (rational integer).'},
+    ],
+    hard:[
+      {type:'single',text:'What is the limit of sin(x)/x as x approaches 0?',choices:['0','∞','1','Undefined'],answer:2,explanation:'lim(x→0) sin(x)/x = 1. This fundamental limit is crucial in calculus and physics.'},
+      {type:'truefalse',text:'Every continuous function on a closed interval is differentiable.',answer:false,explanation:'Continuity does not imply differentiability. f(x)=|x| is continuous at x=0 but not differentiable there.'},
+      {type:'fill',text:'Euler\'s identity is e^(iπ) + ___ = 0.',answer:'1',explanation:'Euler\'s identity e^(iπ)+1=0 links five fundamental constants (e, i, π, 1, 0) in one elegant equation.'},
+      {type:'multi',text:'Which are valid convergence tests for infinite series? (Select all)',choices:['Ratio test','Root test','Squeeze theorem','Integral test','Comparison test'],answers:[0,1,3,4],explanation:'Ratio, Root, Integral, and Comparison tests are convergence tests for series. The Squeeze theorem is for limits.'},
+      {type:'order',text:'Arrange these mathematicians chronologically (earliest born first):',items:['Euler','Euclid','Gauss','Turing'],order:[1,0,2,3],explanation:'Euclid (~300 BC) → Euler (1707) → Gauss (1777) → Turing (1912).'},
+      {type:'single',text:'What does Gödel\'s Incompleteness Theorem state?',choices:['All mathematical systems are complete','Any consistent formal system contains unprovable truths','Every equation has a solution','Prime numbers are infinite'],answer:1,explanation:'Gödel proved that any sufficiently powerful consistent formal system must contain true statements that cannot be proven within the system.'},
+      {type:'fill',text:'The Fibonacci sequence ratio converges to the Golden Ratio φ ≈ ___.',answer:'1.618',explanation:'As Fibonacci numbers grow, consecutive ratios approach φ = (1+√5)/2 ≈ 1.618, the Golden Ratio.'},
+      {type:'truefalse',text:'Every even number greater than 2 can be expressed as the sum of two primes (Goldbach\'s Conjecture) — this has been proven.',answer:false,explanation:'Goldbach\'s Conjecture is one of the oldest unsolved problems in mathematics — it has been verified computationally but never formally proven.'},
+      {type:'single',text:'The Riemann Hypothesis concerns the zeros of which function?',choices:['Gamma function','Zeta function','Euler function','Lambda function'],answer:1,explanation:'The Riemann Hypothesis states all non-trivial zeros of the Riemann zeta function ζ(s) have real part 1/2 — still unproven.'},
+      {type:'multi',text:'Which are NP-hard problems? (Select all that apply)',choices:['Travelling Salesman Problem','Boolean Satisfiability (SAT)','Binary Search','Knapsack Problem','Bubble Sort'],answers:[0,1,3],explanation:'TSP, SAT (first NP-complete), and Knapsack are NP-hard. Binary search and Bubble sort are polynomial-time algorithms.'},
+    ]
+  }
+};
+
+/* ════════════════════════════════════════
+   APP STATE
+════════════════════════════════════════ */
+let currentTopic = 'technology';
+let currentDifficulty = 'easy';
+let questions = [];
+let qIndex = 0;
+let score = 0;
+let answered = false;
+let skipped = 0;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let bestStreak = 0;
+let timerInterval = null;
+let timeLeft = 30;
+let results = [];
+let dragSrc = null;
+
+const TIMER_SECONDS = { easy: 40, medium: 30, hard: 20 };
+const POINTS = { easy: 10, medium: 15, hard: 25 };
+
+/* ════════════════════════════════════════
+   SCREEN MANAGEMENT
+════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   WELCOME SCREEN
+════════════════════════════════════════ */
+document.getElementById('topicGrid').addEventListener('click', e => {
+  const card = e.target.closest('.topic-card');
+  if (!card) return;
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  currentTopic = card.dataset.topic;
+});
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    currentDifficulty = btn.dataset.diff;
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', startQuiz);
+document.getElementById('btnReplay').addEventListener('click', startQuiz);
+document.getElementById('btnHome').addEventListener('click', () => showScreen('screenWelcome'));
+
+/* ════════════════════════════════════════
+   QUIZ LOGIC
+════════════════════════════════════════ */
+function startQuiz() {
+  questions = shuffle([...QUESTIONS[currentTopic][currentDifficulty]]);
+  qIndex = 0; score = 0; correct = 0; wrong = 0; skipped = 0;
+  streak = 0; bestStreak = 0; results = [];
+  document.getElementById('liveScore').textContent = '0';
+  showScreen('screenQuiz');
+  loadQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[qIndex];
+  const total = questions.length;
+
+  // Progress
+  const pct = Math.round((qIndex / total) * 100);
+  document.getElementById('progressText').textContent = `Question ${qIndex + 1} of ${total}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // Type badge
+  const badges = {
+    single: ['badge-single','● Single Select'],
+    multi:  ['badge-multi','◼ Multi-Select'],
+    fill:   ['badge-fill','✏ Fill in the Blank'],
+    truefalse:['badge-truefalse','⊙ True / False'],
+    order:  ['badge-order','↕ Ordering']
+  };
+  const [cls, label] = badges[q.type] || ['badge-single','Single Select'];
+  const badge = document.getElementById('qTypeBadge');
+  badge.className = 'q-type-badge ' + cls;
+  badge.textContent = label;
+
+  document.getElementById('qNumber').textContent = `Question ${qIndex + 1}`;
+  document.getElementById('qText').textContent = q.text;
+
+  // Hint
+  const hints = {
+    multi: 'Select all that apply.',
+    order: 'Drag items to reorder them.',
+    fill:  'Type your answer below.',
+    truefalse: 'Choose True or False.',
+    single: ''
+  };
+  document.getElementById('qHint').textContent = hints[q.type] || '';
+
+  // Build body
+  document.getElementById('qBody').innerHTML = '';
+  document.getElementById('explanationBox').className = 'explanation-box';
+  document.getElementById('explanationBox').innerHTML = '';
+
+  if (q.type === 'single')     buildSingleChoice(q);
+  if (q.type === 'multi')      buildMultiChoice(q);
+  if (q.type === 'truefalse')  buildTrueFalse(q);
+  if (q.type === 'fill')       buildFill(q);
+  if (q.type === 'order')      buildOrder(q);
+
+  // Buttons
+  document.getElementById('btnSubmit').style.display = 'flex';
+  document.getElementById('btnSubmit').disabled = true;
+  document.getElementById('btnSubmit').textContent = 'Confirm Answer';
+  document.getElementById('btnNext').classList.remove('visible');
+  document.getElementById('btnSkip').disabled = false;
+
+  // Timer
+  startTimer();
+}
+
+/* ── SINGLE CHOICE ── */
+function buildSingleChoice(q) {
+  const div = document.createElement('div');
+  div.className = 'choices';
+  const letters = ['A','B','C','D','E'];
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${letters[i]}</span><span class="choice-text">${c}</span><span class="choice-result-icon"></span>`;
+    btn.addEventListener('click', () => {
+      if (answered) return;
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('btnSubmit').disabled = false;
+    });
+    div.appendChild(btn);
+  });
+  document.getElementById('qBody').appendChild(div);
+}
+
+/* ── MULTI CHOICE ── */
+function buildMultiChoice(q) {
+  const div = document.createElement('div');
+  div.className = 'choices';
+  const letters = ['A','B','C','D','E'];
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn multi-mode';
+    btn.innerHTML = `<span class="choice-letter">${letters[i]}</span><span class="choice-text">${c}</span><span class="choice-result-icon"></span>`;
+    btn.addEventListener('click', () => {
+      if (answered) return;
+      btn.classList.toggle('selected');
+      const any = document.querySelectorAll('.choice-btn.selected').length > 0;
+      document.getElementById('btnSubmit').disabled = !any;
+    });
+    div.appendChild(btn);
+  });
+  document.getElementById('qBody').appendChild(div);
+}
+
+/* ── TRUE / FALSE ── */
+function buildTrueFalse(q) {
+  const div = document.createElement('div');
+  div.className = 'choices';
+  ['True','False'].forEach((label, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    const icon = i === 0 ? '✓' : '✕';
+    btn.innerHTML = `<span class="choice-letter">${icon}</span><span class="choice-text">${label}</span><span class="choice-result-icon"></span>`;
+    btn.dataset.val = label.toLowerCase();
+    btn.addEventListener('click', () => {
+      if (answered) return;
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('btnSubmit').disabled = false;
+    });
+    div.appendChild(btn);
+  });
+  document.getElementById('qBody').appendChild(div);
+}
+
+/* ── FILL IN THE BLANK ── */
+function buildFill(q) {
+  const wrap = document.createElement('div');
+  wrap.className = 'fill-input-wrap';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'fill-input';
+  inp.placeholder = 'Type your answer here…';
+  inp.setAttribute('autocomplete','off');
+  inp.addEventListener('input', () => {
+    document.getElementById('btnSubmit').disabled = inp.value.trim().length === 0;
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !document.getElementById('btnSubmit').disabled && !answered) {
+      document.getElementById('btnSubmit').click();
+    }
+  });
+  const reveal = document.createElement('div');
+  reveal.className = 'fill-answer-reveal';
+  reveal.id = 'fillReveal';
+  wrap.appendChild(inp); wrap.appendChild(reveal);
+  document.getElementById('qBody').appendChild(wrap);
+  setTimeout(() => inp.focus(), 100);
+}
+
+/* ── ORDERING ── */
+function buildOrder(q) {
+  const shuffled = shuffle([...q.items]);
+  const list = document.createElement('div');
+  list.className = 'order-list';
+  list.id = 'orderList';
+  shuffled.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'order-item';
+    div.draggable = true;
+    div.dataset.item = item;
+    div.innerHTML = `<span class="order-handle">⠿</span><span class="order-num">${i+1}</span><span class="order-text">${item}</span>`;
+    // Drag events
+    div.addEventListener('dragstart', e => { dragSrc = div; div.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+    div.addEventListener('dragend',   () => { div.classList.remove('dragging'); document.querySelectorAll('.order-item').forEach(d=>d.classList.remove('drag-over')); updateOrderNums(); });
+    div.addEventListener('dragover',  e => { e.preventDefault(); e.dataTransfer.dropEffect='move'; div.classList.add('drag-over'); });
+    div.addEventListener('dragleave', () => div.classList.remove('drag-over'));
+    div.addEventListener('drop',      e => { e.preventDefault(); div.classList.remove('drag-over'); if (dragSrc && dragSrc !== div) { const parent = list; const items = [...parent.children]; const si = items.indexOf(dragSrc); const di = items.indexOf(div); if (si < di) div.after(dragSrc); else div.before(dragSrc); updateOrderNums(); } });
+    // Touch drag (mobile)
+    let touchY = 0;
+    div.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, {passive:true});
+    div.addEventListener('touchmove',  e => { e.preventDefault(); const touch = e.touches[0]; const el = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.order-item'); document.querySelectorAll('.order-item').forEach(d=>d.classList.remove('drag-over')); if (el && el !== div) el.classList.add('drag-over'); }, {passive:false});
+    div.addEventListener('touchend',   e => { const touch = e.changedTouches[0]; const el = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.order-item'); document.querySelectorAll('.order-item').forEach(d=>d.classList.remove('drag-over')); if (el && el !== div) { const items = [...list.children]; const si = items.indexOf(div); const di = items.indexOf(el); if (si < di) el.after(div); else el.before(div); updateOrderNums(); } });
+    list.appendChild(div);
+  });
+  document.getElementById('qBody').appendChild(list);
+  document.getElementById('btnSubmit').disabled = false; // ordering always submittable
+}
+
+function updateOrderNums() {
+  document.querySelectorAll('.order-item').forEach((d, i) => {
+    d.querySelector('.order-num').textContent = i + 1;
+  });
+}
+
+/* ════════════════════════════════════════
+   SUBMIT / EVALUATE
+════════════════════════════════════════ */
+document.getElementById('btnSubmit').addEventListener('click', submitAnswer);
+document.getElementById('btnSkip').addEventListener('click', skipQuestion);
+document.getElementById('btnNext').addEventListener('click', nextQuestion);
+
+function submitAnswer() {
+  if (answered) return;
+  answered = true;
+  clearTimer();
+
+  const q = questions[qIndex];
+  let isCorrect = false;
+  let userAnswer = '';
+  let correctAnswer = '';
+
+  if (q.type === 'single') {
+    const sel = document.querySelector('.choice-btn.selected');
+    const idx = [...document.querySelectorAll('.choice-btn')].indexOf(sel);
+    isCorrect = idx === q.answer;
+    userAnswer = q.choices[idx];
+    correctAnswer = q.choices[q.answer];
+    // Reveal
+    document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.answer) { btn.classList.add('correct'); btn.querySelector('.choice-result-icon').textContent = '✓'; }
+      if (btn.classList.contains('selected') && i !== q.answer) { btn.classList.remove('selected'); btn.classList.add('wrong'); btn.querySelector('.choice-result-icon').textContent = '✕'; }
+    });
+  }
+
+  if (q.type === 'truefalse') {
+    const sel = document.querySelector('.choice-btn.selected');
+    const val = sel?.dataset.val === 'true';
+    isCorrect = val === q.answer;
+    userAnswer = sel?.dataset.val;
+    correctAnswer = String(q.answer);
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.disabled = true;
+      const bval = btn.dataset.val === 'true';
+      if (bval === q.answer) { btn.classList.add('correct'); btn.querySelector('.choice-result-icon').textContent = '✓'; }
+      if (btn.classList.contains('selected') && bval !== q.answer) { btn.classList.remove('selected'); btn.classList.add('wrong'); btn.querySelector('.choice-result-icon').textContent = '✕'; }
+    });
+  }
+
+  if (q.type === 'multi') {
+    const selected = [...document.querySelectorAll('.choice-btn.selected')].map(b => [...document.querySelectorAll('.choice-btn')].indexOf(b)).sort();
+    const sortedAns = [...q.answers].sort();
+    isCorrect = JSON.stringify(selected) === JSON.stringify(sortedAns);
+    userAnswer = selected.map(i => q.choices[i]).join(', ') || 'None';
+    correctAnswer = q.answers.map(i => q.choices[i]).join(', ');
+    document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      const isAns = q.answers.includes(i);
+      const wasSel = btn.classList.contains('selected');
+      if (isAns && wasSel)  { btn.classList.add('correct');  btn.querySelector('.choice-result-icon').textContent = '✓'; }
+      if (isAns && !wasSel) { btn.classList.add('missed'); }
+      if (!isAns && wasSel) { btn.classList.remove('selected'); btn.classList.add('wrong'); btn.querySelector('.choice-result-icon').textContent = '✕'; }
+    });
+  }
+
+  if (q.type === 'fill') {
+    const inp = document.querySelector('.fill-input');
+    const userVal = inp.value.trim().toLowerCase();
+    const correct = q.answer.toLowerCase();
+    isCorrect = userVal === correct || userVal.replace(/\s+/g,'') === correct.replace(/\s+/g,'');
+    userAnswer = inp.value.trim();
+    correctAnswer = q.answer;
+    inp.disabled = true;
+    inp.classList.add(isCorrect ? 'correct-fill' : 'wrong-fill');
+    if (!isCorrect) {
+      const rev = document.getElementById('fillReveal');
+      rev.textContent = `✓ Correct answer: ${q.answer}`;
+      rev.classList.add('show');
+    }
+  }
+
+  if (q.type === 'order') {
+    const currentOrder = [...document.querySelectorAll('.order-item')].map(d => d.dataset.item);
+    const correctOrder = q.order.map(i => q.items[i]);
+    isCorrect = JSON.stringify(currentOrder) === JSON.stringify(correctOrder);
+    userAnswer = currentOrder.join(' → ');
+    correctAnswer = correctOrder.join(' → ');
+    document.querySelectorAll('.order-item').forEach((d, i) => {
+      const expectedItem = correctOrder[i];
+      d.classList.add(d.dataset.item === expectedItem ? 'correct-order' : 'wrong-order');
+    });
+  }
+
+  // Update score / streak
+  if (isCorrect) {
+    correct++;
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+    const pts = POINTS[currentDifficulty];
+    score += pts;
+    document.getElementById('liveScore').textContent = score;
+    if (streak >= 3) showStreakToast(streak);
+  } else {
+    wrong++;
+    streak = 0;
+  }
+
+  // Explanation
+  const expBox = document.getElementById('explanationBox');
+  expBox.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${q.explanation}`;
+  expBox.classList.add('show');
+
+  // Store result
+  results.push({ q, userAnswer, correctAnswer, isCorrect, skipped: false });
+
+  // Buttons
+  document.getElementById('btnSubmit').style.display = 'none';
+  document.getElementById('btnSkip').disabled = true;
+  document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('btnNext').textContent = qIndex < questions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function skipQuestion() {
+  if (answered) return;
+  answered = true;
+  clearTimer();
+  const q = questions[qIndex];
+  skipped++;
+  streak = 0;
+  results.push({ q, userAnswer: '—', correctAnswer: '', isCorrect: false, skipped: true });
+
+  // Show correct
+  if (q.type === 'single') {
+    document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.answer) btn.classList.add('correct');
+    });
+  }
+  if (q.type === 'truefalse') {
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.val === String(q.answer)) btn.classList.add('correct');
+    });
+  }
+  if (q.type === 'multi') {
+    document.querySelectorAll('.choice-btn').forEach((btn, i) => {
+      btn.disabled = true;
+      if (q.answers.includes(i)) btn.classList.add('correct');
+    });
+  }
+  if (q.type === 'fill') {
+    const inp = document.querySelector('.fill-input');
+    if (inp) { inp.disabled = true; const rev = document.getElementById('fillReveal'); rev.textContent = `✓ Correct answer: ${q.answer}`; rev.classList.add('show'); }
+  }
+
+  const expBox = document.getElementById('explanationBox');
+  expBox.innerHTML = `<strong>Skipped.</strong> ${q.explanation}`;
+  expBox.classList.add('show');
+
+  document.getElementById('btnSubmit').style.display = 'none';
+  document.getElementById('btnSkip').disabled = true;
+  document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('btnNext').textContent = qIndex < questions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) { showResults(); return; }
+  loadQuestion();
+  document.getElementById('questionCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ════════════════════════════════════════
+   TIMER
+════════════════════════════════════════ */
+function startTimer() {
+  clearTimer();
+  timeLeft = TIMER_SECONDS[currentDifficulty];
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearTimer(); if (!answered) skipQuestion(); }
+  }, 1000);
+}
+
+function clearTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const tw = document.getElementById('timerWrap');
+  tw.classList.remove('urgent');
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timerDisplay').textContent = timeLeft;
+  const tw = document.getElementById('timerWrap');
+  tw.classList.toggle('urgent', timeLeft <= 8);
+}
+
+/* ════════════════════════════════════════
+   STREAK TOAST
+════════════════════════════════════════ */
+function showStreakToast(n) {
+  const t = document.getElementById('streakToast');
+  t.textContent = `🔥 ${n}× Streak! Keep going!`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ════════════════════════════════════════
+   RESULTS
+════════════════════════════════════════ */
+function showResults() {
+  clearTimer();
+  showScreen('screenResult');
+
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  // Ring animation
+  const ring = document.getElementById('ringFill');
+  const circ = 2 * Math.PI * 70;
+  ring.style.strokeDasharray = circ;
+  ring.style.strokeDashoffset = circ;
+  const colors = pct >= 80 ? '#10B981' : pct >= 50 ? '#F59E0B' : '#EF4444';
+  ring.style.stroke = colors;
+  setTimeout(() => {
+    ring.style.strokeDashoffset = circ * (1 - pct / 100);
+  }, 200);
+
+  document.getElementById('resultPct').textContent = pct + '%';
+
+  // Verdict
+  let verdict, sub;
+  if (pct === 100) { verdict = '🏆 Perfect Score!'; sub = 'Outstanding! You got every single question right.'; launchConfetti(); }
+  else if (pct >= 80) { verdict = '🌟 Excellent!'; sub = `You got ${correct} out of ${total} — great performance!`; }
+  else if (pct >= 60) { verdict = '👍 Good Job!'; sub = `You got ${correct} out of ${total}. Keep practising!`; }
+  else if (pct >= 40) { verdict = '📚 Keep Studying'; sub = `You got ${correct} out of ${total}. Review the missed topics.`; }
+  else { verdict = '💡 More Practice Needed'; sub = `You got ${correct} out of ${total}. Don't give up — try again!`; }
+
+  document.getElementById('resultVerdict').textContent = verdict;
+  document.getElementById('resultSub').textContent = sub;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+  document.getElementById('statStreak').textContent = bestStreak;
+
+  // Review
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  results.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const icon = r.skipped ? '⏭' : r.isCorrect ? '✅' : '❌';
+    const typeName = {single:'Single',multi:'Multi',fill:'Fill',truefalse:'T/F',order:'Order'}[r.q.type]||'';
+    div.innerHTML = `
+      <div class="review-q">${icon} <span style="font-size:0.72rem;color:var(--muted);background:var(--card2);padding:2px 7px;border-radius:100px">${typeName}</span></div>
+      <div class="review-q-text">${i+1}. ${r.q.text}</div>
+      <div class="review-answers">
+        ${r.skipped ? '<span class="rev-label">Skipped — no answer given</span>' :
+          `<span class="${r.isCorrect?'rev-correct':'rev-wrong'}">Your answer: ${r.userAnswer}</span>
+           ${!r.isCorrect ? `<span class="rev-label">Correct: ${r.correctAnswer}</span>` : ''}`}
+      </div>`;
+    list.appendChild(div);
+  });
+  list.scrollTop = 0;
+}
+
+/* ════════════════════════════════════════
+   CONFETTI
+════════════════════════════════════════ */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({length:130}, () => ({
+    x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height,
+    w: 8+Math.random()*8, h: 4+Math.random()*5,
+    color: ['#4F8EF7','#00D4FF','#10B981','#F59E0B','#8B5CF6','#EC4899'][Math.floor(Math.random()*6)],
+    vx: (Math.random()-0.5)*3, vy: 2+Math.random()*4, rot: Math.random()*360, rv: (Math.random()-0.5)*6
+  }));
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      ctx.save(); ctx.translate(p.x+p.w/2,p.y+p.h/2); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color; ctx.globalAlpha = 0.85;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.rot += p.rv;
+    });
+    frames++;
+    if (frames < 180) requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); canvas.style.display='none'; }
+  }
+  draw();
+}
+</script>
+</body>
+</html>
